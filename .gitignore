@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+backups/
+*.dump
+*.sql
+*.sql.gz
+*.backup
+*.partial
+*.tar
+*.zip
+*.pem
+*.key
+*.pgpass
+pgdata/
+data/
