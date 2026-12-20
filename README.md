@@ -1,6 +1,12 @@
 # ZiApp local PostgreSQL
 
-Use this repository to run the development database on your computer. The [API](https://github.com/povverster/zi-app-api) owns EF Core migrations. The [web app](https://github.com/povverster/zi-app-web) talks to that API. The [deployment repository](https://github.com/povverster/zi-app-deploy) runs a separate database on the staging VM. A change here never deploys to a server.
+[![CI](https://github.com/povverster/zi-app-db/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/povverster/zi-app-db/actions/workflows/ci.yml)
+
+Run a local PostgreSQL instance for ZiApp. Start with a blank volume and fictional trades. [Practice restoring a backup](docs/01-backup-and-restore.md) in isolation before relying on it.
+
+**Public repository.** Use synthetic data for examples, tests and screenshots. See [how to keep your data private](https://github.com/povverster/zi-app-deploy/blob/main/docs/08-public-repositories.md) before pushing changes.
+
+The [API](https://github.com/povverster/zi-app-api) owns EF Core migrations. The [web app](https://github.com/povverster/zi-app-web) talks to that API. The [deployment repository](https://github.com/povverster/zi-app-deploy) runs a separate database on the staging VM. A change here never deploys to a server.
 
 ## Before you begin
 
