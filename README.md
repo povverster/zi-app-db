@@ -33,7 +33,7 @@ docker volume ls --format '{{.Name}}' | Select-String '^zi-app_'
 if (Test-Path .env) { Select-String -Path .env -Pattern '^POSTGRES_VOLUME=' }
 ```
 
-The default volume is `zi-app_postgres_data`. A previous upgrade may have selected `zi-app_postgres_data_19` using `POSTGRES_VOLUME`. Keep that selection even if both exist. If the old container is present, inspect its mount with `docker inspect --format '{{range .Mounts}}{{.Name}} {{.Destination}}{{end}}' CONTAINER_NAME`, replacing the final word with its actual name. If unsure, stop and identify the correct volume first. Follow the [18 to 19 upgrade guide](docs/04-postgresql-upgrade.md) before opening a version 18 volume with PostgreSQL 19. A new empty database can also mean that you selected the wrong volume.
+The default volume is `zi-app_postgres_data`. A previous upgrade may have selected a different volume using `POSTGRES_VOLUME`. Keep that selection even if both exist. If the old container is present, inspect its mount with `docker inspect --format '{{range .Mounts}}{{.Name}} {{.Destination}}{{end}}' CONTAINER_NAME`, replacing the final word with its actual name. If unsure, stop and identify the correct volume first. Follow the [18 to 19 upgrade guide](docs/04-postgresql-upgrade.md) before opening a version 18 volume with PostgreSQL 19. A new empty database can also mean that you selected the wrong volume.
 
 ## Start local PostgreSQL
 

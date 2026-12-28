@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The PostgreSQL 18 to 19 upgrade guide and example settings now use `zi-app_db` for the new volume, without a version suffix. The default volume is unchanged. Existing installations keep their `POSTGRES_VOLUME` selection.
+
 ### Security
 
 - Keep local data, report downloads and recovery archives outside Git. The Compose project, port and volume selection are unchanged.

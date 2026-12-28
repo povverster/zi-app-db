@@ -19,7 +19,7 @@ for all steps and stop at the first error. Keep the backup private.
 ```powershell
 docker volume inspect zi-app_postgres_data --format '{{.Name}}'
 docker compose -f docker-compose.yml config --volumes
-docker volume ls --format '{{.Name}}' | Select-String '^zi-app_postgres_data_19$'
+docker volume ls --format '{{.Name}}' | Select-String '^zi-app_db$'
 ```
 
 The first command must print `zi-app_postgres_data`. The second should show
@@ -53,11 +53,11 @@ Never run `down -v` when working with your own database.
 
 ```powershell
 docker compose -f docker-compose.yml stop postgres
-$env:POSTGRES_VOLUME = 'zi-app_postgres_data_19'
+$env:POSTGRES_VOLUME = 'zi-app_db'
 (docker compose -f docker-compose.yml config --format json | ConvertFrom-Json).volumes.postgres_data.name
 ```
 
-Confirm the printed name is `zi-app_postgres_data_19`. Leave the API stopped.
+Confirm the printed name is `zi-app_db`. Leave the API stopped.
 
 ```powershell
 docker compose -f docker-compose.yml up -d --wait postgres
@@ -75,11 +75,11 @@ needed. If a check fails, use the recovery instructions below.
 Add this line once to your untracked `.env` so new terminals select the same volume.
 
 ```dotenv
-POSTGRES_VOLUME=zi-app_postgres_data_19
+POSTGRES_VOLUME=zi-app_db
 ```
 
 Open a fresh PowerShell session in `zi-app-db`. Verify that the command
-below still prints `zi-app_postgres_data_19`, start the API, then sign in
+below still prints `zi-app_db`, start the API, then sign in
 and check a known portfolio. Keep the backup and version 18 volume.
 
 ```powershell
