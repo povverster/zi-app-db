@@ -50,25 +50,40 @@ docker compose exec -T postgres psql -X -U zi_app -d zi_app -c 'SELECT current_d
 
 Expect `.env` to be ignored, a healthy container and PostgreSQL 19. The first start downloads an image. Applying this Compose file may replace an existing container to bind port 5432 to `127.0.0.1`. It reuses the selected volume. Stop local writers and back up valuable data before a change. If you customized the database or user, substitute them in the commands. The example password is for local use only.
 
-## Create or update the application tables
+## Migrations
 
-1. Install the SDK specified in the [API setup](https://github.com/povverster/zi-app-api#local-development). Stop a running local API. Back up existing work before an upgrade.
-2. Verify the API points to the local database. EF uses `ConnectionStrings__Database` if set, otherwise the local defaults. If you changed the port or credentials, follow the API instructions to match both the tool and the running app. Keep secrets outside Git.
-3. With the default local settings, use the following commands. If the first check warns about an override, stop and verify its destination privately.
+A migration is a saved change to the database tables. For example, `AddDailyCloses` added the table for daily stock prices. Migrations come with the [API](https://github.com/povverster/zi-app-api), and the database remembers which ones it already has.
+
+| Example | What to do |
+| --- | --- |
+| I created a new, empty local database | Run the commands below |
+| I pulled a new API version | Stop the API and run the commands below |
+| I pulled only web changes | Nothing |
+| I deploy to staging | Nothing. The deployment backs up the database and applies migrations itself |
+
+Run from `zi-app-db`, with the [.NET SDK](https://github.com/povverster/zi-app-api#local-development) installed:
 
 ```powershell
+docker compose up -d --wait postgres
 Set-Location ../zi-app-api
-if ($env:ConnectionStrings__Database) { throw 'Verify the database override before continuing' }
 dotnet tool restore
-dotnet restore ZiApp.sln --locked-mode
 dotnet ef database update --project src/ZiApp.Infrastructure --startup-project src/ZiApp.Api
-dotnet ef migrations list --project src/ZiApp.Infrastructure --startup-project src/ZiApp.Api
 ```
 
-Expect no pending migrations. Running Compose alone creates the server and database. EF creates the application tables. Read the [schema and feature notes](docs/02-schema-and-app.md) for upgrade details.
+What you see at the end:
 
-4. Follow the [first administrator guide](https://github.com/povverster/zi-app-api/blob/main/docs/security/authentication.md). Start the API with `dotnet run --project src/ZiApp.Api --launch-profile http`. Open [health](http://localhost:5050/health) and expect `Healthy`.
-5. In a second terminal in `zi-app-web`, follow the [web setup](https://github.com/povverster/zi-app-web#start-locally), run `npm ci` and `npm run dev`. Open [the local site](http://localhost:5173). Sign in with your own development account.
+| Output | Meaning |
+| --- | --- |
+| `Applying migration '..._AddDailyCloses'.` then `Done.` | The database was updated |
+| `The database is already up to date.` then `Done.` | There was nothing to do |
+| `Failed to connect` | PostgreSQL is not running. Start Docker Desktop and run the commands again |
+
+It is safe to run this more than once. If you have important local data, [back it up](docs/01-backup-and-restore.md) first. If you changed the database port, name or password, [set the connection](https://github.com/povverster/zi-app-api#apply-pending-migrations) before the last command. For what each migration does, see the [schema notes](docs/02-schema-and-app.md).
+
+## Start the app
+
+1. Follow the [first administrator guide](https://github.com/povverster/zi-app-api/blob/main/docs/security/authentication.md). In `zi-app-api`, start the API with `dotnet run --project src/ZiApp.Api --launch-profile http`. Open [health](http://localhost:5050/health) and expect `Healthy`.
+2. In a second terminal in `zi-app-web`, follow the [web setup](https://github.com/povverster/zi-app-web#start-locally), run `npm ci` and `npm run dev`. Open [the local site](http://localhost:5173). Sign in with your own development account.
 
 ## Inspect in DBeaver
 
