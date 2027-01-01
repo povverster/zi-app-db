@@ -89,7 +89,9 @@ disposable databases, not the user's database.
 
 User-configured reporting does not wait for the older specialist-review gate.
 Official forms remain separate. Web foundation/authentication are implemented.
-The [web tax report guide](https://github.com/povverster/zi-app-web/blob/main/docs/configured-tax-ui.md) covers per-portfolio rates and taxes. The [2025 annual preparation guide](https://github.com/povverster/zi-app-web/blob/main/docs/annual-preparation-ui.md) covers the separate summary across portfolios. Its browser acceptance creates and removes an isolated PostgreSQL instance and uses the existing annual preparation migration.
+The [web tax report guide](https://github.com/povverster/zi-app-web/blob/main/docs/tax-report-ui.md) covers the yearly tax rates and the tax report
+for one or all portfolios. That report is calculated from existing tables and stores nothing. The web app no longer creates
+saved drafts, configured reports or annual summaries, but the API and its tables still hold them.
 
 The API uses .NET 11. Check the SDK against the API repository's `global.json` and use matching 11.0 base images. [API changelog](https://github.com/povverster/zi-app-api/blob/main/CHANGELOG.md)
 
