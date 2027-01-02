@@ -52,7 +52,7 @@ Expect `.env` to be ignored, a healthy container and PostgreSQL 19. The first st
 
 ## Migrations
 
-A migration is a saved change to the database tables. For example, `AddDailyCloses` added the table for daily stock prices. Migrations come with the [API](https://github.com/povverster/zi-app-api), and the database remembers which ones it already has.
+A migration is a saved change to the database tables. For example, `AddMarketCloses` added the table for daily stock prices. Migrations come with the [API](https://github.com/povverster/zi-app-api), and the database remembers which ones it already has.
 
 | Example | What to do |
 | --- | --- |
@@ -74,7 +74,7 @@ What you see at the end:
 
 | Output | Meaning |
 | --- | --- |
-| `Applying migration '..._AddDailyCloses'.` then `Done.` | The database was updated |
+| `Applying migration '..._AddMarketCloses'.` then `Done.` | The database was updated |
 | `The database is already up to date.` then `Done.` | There was nothing to do |
 | `Failed to connect` | PostgreSQL is not running. Start Docker Desktop and run the commands again |
 
