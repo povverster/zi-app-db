@@ -28,7 +28,7 @@ NBU responses. Existing Compose services and volumes are unchanged.
 ## Split/holdings upgrade
 
 The API additionally requires `20261002125349_AddSplitManagement` after
-`AddNbuExchangeRates`. It preserves existing splits/trades/rates/reports and adds
+`AddNbuExchangeRates`. It preserves existing splits/trades/rates and adds
 split ordering/provenance/correction storage. Downgrade refuses to erase new
 split history. Use forward migrations without deleting the database.
 
@@ -39,59 +39,16 @@ Use the [split/holdings acceptance guide](https://github.com/povverster/zi-app-a
 No Compose/volume changes or extra network configuration are needed. Holdings
 GET does not fetch rates. Passing integration tests does not migrate your local DB.
 
-## Saved draft report upgrade
+## Tax rates and the tax report
 
-The later [2025 filing-readiness research](https://github.com/povverster/zi-app-api/blob/main/docs/reports/ua-2025-filing-readiness.md)
-remains a legal-research baseline, not filing approval. Its separate annual
-preparation API is now implemented. See the additional upgrade below. The
-existing saved-report upgrade instructions remain unchanged.
-
-The API requires `20261002140835_AddDraftTaxReports` after `AddSplitManagement`.
-It preserves source data and existing runs, adds nullable report snapshot metadata
-and widens calculated match columns to retain full .NET decimal precision.
-Legacy runs are not backfilled with guessed historical inputs. Downgrade refuses
-to erase saved snapshots or narrow calculated values with precision/range loss.
-
-Stop/drain old API writers, back up the confirmed target database and apply the
-forward migration before starting updated instances. Use the
-[report acceptance guide](https://github.com/povverster/zi-app-api/blob/main/docs/reports/draft-tax-reports.md) to verify
-saved history, exports, missing-rate handling and privacy. Reports are drafts,
-not official filings, and never contact NBU during creation or reads.
-
-No Compose/volume changes or extra services are needed. Backups must preserve
-private report snapshots together with their source/audit data. Automated tests
-use disposable databases and do not migrate the user's development database.
-
-## Annual preparation upgrade
-
-The [annual preparation contract](https://github.com/povverster/zi-app-api/blob/main/docs/reports/annual-preparation-drafts.md)
-requires `20261003152645_AddAnnualPreparationDrafts` after `AddDraftTaxReports`.
-It adds only a separate owner-scoped snapshot table with its index/constraints.
-Previous portfolio reports, trades and values remain unchanged. Downgrade refuses
-to erase any saved annual drafts. Use forward migrations without resetting data.
-
-Confirm/back up the target and follow the same controlled migration procedure.
-API startup and tests do not migrate the user's database. No new Compose service,
-secret, external network dependency or volume is needed. Include annual snapshots,
-outside-app amounts and evidence references in private-data backup/logging design.
-All annual drafts remain non-filing-ready, with no payable or accepted loss deduction.
-
-## Configured-tax reporting upgrade
-
-The [configured-report API](https://github.com/povverster/zi-app-api/blob/main/docs/reports/configured-tax-reports.md)
-needs `20261004144649_AddConfiguredTaxReports` after `AddAnnualPreparationDrafts`.
-It adds private yearly settings revisions and configured-report snapshots without
-rewriting existing data. Downgrade refuses to erase saved settings/reports.
-Follow the same target-confirmation, backup and controlled forward-migration
-procedure above. No volume reset, new service or Compose change is required.
-Include these private records in backup/restore design. Tests migrated only
-disposable databases, not the user's database.
-
-User-configured reporting does not wait for the older specialist-review gate.
-Official forms remain separate. Web foundation/authentication are implemented.
 The [web tax report guide](https://github.com/povverster/zi-app-web/blob/main/docs/tax-report-ui.md) covers the yearly tax rates and the tax report
-for one or all portfolios. That report is calculated from existing tables and stores nothing. The web app no longer creates
-saved drafts, configured reports or annual summaries, but the API and its tables still hold them.
+for one or all portfolios. Only the rates are stored, in `tax_settings_revisions`. The report is calculated from the existing tables and stores
+nothing. See the [API contract](https://github.com/povverster/zi-app-api/blob/main/docs/reports/period-tax-report.md).
+
+An earlier version saved reports. The migrations `20261002140835_AddDraftTaxReports`, `20261003152645_AddAnnualPreparationDrafts` and
+`20261004144649_AddConfiguredTaxReports` created their tables, and `20270102021442_RemoveSavedTaxReports` deletes them again with everything
+saved in them. Trades, portfolios and tax rates stay. A downgrade creates the tables empty, so only a [backup](01-backup-and-restore.md) still
+has the old reports.
 
 The API uses .NET 11. Check the SDK against the API repository's `global.json` and use matching 11.0 base images. [API changelog](https://github.com/povverster/zi-app-api/blob/main/CHANGELOG.md)
 
