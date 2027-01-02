@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The [database guide](docs/02-schema-and-app.md#tax-rates-and-the-tax-report) describes the new migration that deletes the old saved reports. Yearly tax rates stay.
 - The README explains migrations in one short block, with examples of when to run them and what you should see.
 - The PostgreSQL 18 to 19 upgrade guide and example settings now use `zi-app_db` for the new volume, without a version suffix. The default volume is unchanged. Existing installations keep their `POSTGRES_VOLUME` selection.
 
